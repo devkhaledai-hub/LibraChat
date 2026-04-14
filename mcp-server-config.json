@@ -1,0 +1,85 @@
+{
+  "mcpServers": {
+    "deep-research-tools": {
+      "url": "http://localhost:3001/mcp",
+      "name": "Deep Research Tools",
+      "description": "MCP server for deep research workflow tools including search, planning, criticism, and report writing",
+      "tools": [
+        {
+          "name": "planner_agent",
+          "description": "Analyzes research query and creates a search plan with multiple queries based on complexity",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The research query to plan searches for"
+              }
+            },
+            "required": ["query"]
+          }
+        },
+        {
+          "name": "search_agent",
+          "description": "Performs web searches and returns structured results with summaries and sources",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "query": {
+                "type": "string",
+                "description": "The search query"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why this search is important"
+              }
+            },
+            "required": ["query"]
+          }
+        },
+        {
+          "name": "critic_agent",
+          "description": "Reviews collected research and determines if more searches are needed",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "original_query": {
+                "type": "string",
+                "description": "The original research query"
+              },
+              "search_results": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Collected search results and summaries"
+              }
+            },
+            "required": ["original_query", "search_results"]
+          }
+        },
+        {
+          "name": "writer_agent",
+          "description": "Generates a comprehensive markdown report from research inputs",
+          "input_schema": {
+            "type": "object",
+            "properties": {
+              "original_query": {
+                "type": "string",
+                "description": "The original research query"
+              },
+              "research_inputs": {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                },
+                "description": "Research summaries and sources"
+              }
+            },
+            "required": ["original_query", "research_inputs"]
+          }
+        }
+      ]
+    }
+  }
+}

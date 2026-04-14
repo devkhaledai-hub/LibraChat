@@ -1,0 +1,36 @@
+{
+  "tools": [
+    {
+      "name": "Deep Search",
+      "pluginKey": "deep-search",
+      "description": "Perform comprehensive web searches and return structured results with summaries and credible sources.",
+      "icon": "https://i.imgur.com/8XjKf9L.png",
+      "isAuthRequired": "false",
+      "authConfig": []
+    },
+    {
+      "name": "Research Planner",
+      "pluginKey": "research-planner",
+      "description": "Analyze research queries and create detailed search plans with complexity assessment.",
+      "icon": "https://i.imgur.com/9YnKf8M.png",
+      "isAuthRequired": "false",
+      "authConfig": []
+    },
+    {
+      "name": "Research Critic",
+      "pluginKey": "research-critic",
+      "description": "Review research quality and determine if additional searches are needed.",
+      "icon": "https://i.imgur.com/7ZnKf7N.png",
+      "isAuthRequired": "false",
+      "authConfig": []
+    },
+    {
+      "name": "Report Writer",
+      "pluginKey": "report-writer",
+      "description": "Generate comprehensive, citation-grounded markdown reports from research inputs.",
+      "icon": "https://i.imgur.com/6WnKf6O.png",
+      "isAuthRequired": "false",
+      "authConfig": []
+    }
+  ]
+}
