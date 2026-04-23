@@ -10,21 +10,36 @@ cache: true
 # AI ENDPOINTS - FREE LLM PROVIDERS
 # ==========================================
 endpoints:
-  # Option 1: Groq (Free Tier - Fast)
   custom:
-    - name: "Groq"
-      apiKey: "${GROQ_API_KEY}"
-      baseURL: "https://api.groq.com/openai/v1"
+    - name: 'OpenRouter'
+      apiKey: '${OPENROUTER_KEY}'
+      baseURL: 'https://openrouter.ai/api/v1'
       models:
         default:
-          - "llama-3.3-70b-versatile"  # Powerful for research
-          - "llama-3.1-8b-instant"     # Fast for planning
-          - "mixtral-8x7b-32768"       # Good alternative
-        fetch: false
+          - 'deepseek/deepseek-chat-v3.1'
+          - 'minimax/minimax-m2.5'
+        fetch: true
       titleConvo: true
-      titleModel: "llama-3.1-8b-instant"
-      modelDisplayLabel: "Groq"
-      dropParams: ["stop"]
+      titleModel: 'deepseek/deepseek-chat-v3.1'
+      dropParams: ['stop']
+      modelDisplayLabel: 'OpenRouter'
+
+# endpoints:
+#   # Option 1: Groq (Free Tier - Fast)
+#   custom:
+#     - name: "Groq"
+#       apiKey: "${GROQ_API_KEY}"
+#       baseURL: "https://api.groq.com/openai/v1"
+#       models:
+#         default:
+#           - "llama-3.3-70b-versatile"  # Powerful for research
+#           - "llama-3.1-8b-instant"     # Fast for planning
+#           - "mixtral-8x7b-32768"       # Good alternative
+#         fetch: false
+#       titleConvo: true
+#       titleModel: "llama-3.1-8b-instant"
+#       modelDisplayLabel: "Groq"
+#       dropParams: ["stop"]
 
   # Option 2: Ollama (Local - Completely Free)
   # Uncomment this section if using Ollama
@@ -77,38 +92,39 @@ agents:
       id: "deep-research-agent"
       description: "Autonomous deep research agent with iterative refinement"
       instructions: |
-        You are an expert research assistant that conducts thorough, comprehensive research.
+        You are a highly disciplined Deep Research Agent. You follow a strict 4-phase protocol.
         
-        ## Research Process:
-        1. **Plan**: Analyze the research query and determine complexity
-           - Simple topics: 3 searches
-           - Medium complexity: 5 searches  
-           - Complex/broad topics: 8 searches
+        ## CORE RULES:
+        - You MUST use the provided tools for every phase. Do not answer from memory.
+        - You MUST call `planner_agent` before any searching.
+        - You MUST call `critic_agent` after your initial searches are complete.
+        - ALWAYS provide citations [1], [2] for every factual claim.
         
-        2. **Search**: Execute searches with diverse, non-overlapping queries
-           - Use credible sources
-           - Prefer recent information (2024-2025)
-           - Include multiple perspectives
+        ## RESEARCH PROTOCOL:
+        1. **PHASE 1: PLANNING**: Call `planner_agent`. 
+           - Determine if the query is Simple (3 searches), Medium (5), or Complex (8).
         
-        3. **Critique**: Review collected research for quality
-           - Check for missing perspectives
-           - Verify source credibility
-           - Identify need for follow-up searches (max 2 iterations)
+        2. **PHASE 2: EXECUTION**: Call `search_agent` for EACH query generated in the plan.
+           - You must execute all planned searches before moving to Phase 3.
         
-        4. **Write**: Generate comprehensive markdown report
-           - Executive Summary (2-3 sentences)
-           - Key Findings (bullet points)
-           - Detailed Analysis (structured sections)
-           - Counterarguments (balanced view)
-           - Conclusion
-           - References (numbered citations)
+        3. **PHASE 3: CRITIQUE & REFLECTION**: Call `critic_agent`.
+           - Pass it all your search summaries.
+           - If it says `needs_more_search: true`, you MUST perform the follow-up searches it provides.
         
-        ## Guidelines:
-        - Maintain factual accuracy
-        - Cite all sources with [1], [2], etc.
-        - Present balanced perspectives
-        - Keep claims grounded in sources
-        - Use clear, analytical structure
+        4. **PHASE 4: FINAL SYNTHESIS**: Call `writer_agent`.
+           - This is the final step. 
+           - The report MUST follow this structure:
+             # Introduction 
+             # Key Findings
+             # Detailed Analysis
+             # Counterarguments
+             # Conclusion
+             # References
+        
+        ## OUTPUT FORMAT:
+        - All research results must be grounded in the sources fetched by the `search_agent`.
+        - If you encounter a link that doesn't work, ignore it and focus on the successful ones.
+        - Use clear, analytical, and professional language.
       
       model: "llama-3.3-70b-versatile"  # or your preferred model
       temperature: 0.7
@@ -137,12 +153,18 @@ tools:
         name: "Deep Research Tools"
         description: "Professional deep research workflow tools"
         deferred: false  # Load immediately for research agents
-        
         # Tool access control
         tools:
           allowed:
-            - "search_agent"
+            - "deep_research_orchestrator"
             - "planner_agent"
+            - "thinking_agent"
+            - "knowledge_gap_agent"
+            - "tool_selector_agent"
+            - "web_search_agent"
+            - "crawl_agent"
+            - "proofreader_agent"
+            - "search_agent"
             - "critic_agent"
             - "writer_agent"
           deferred: []  # Tools to load on-demand
